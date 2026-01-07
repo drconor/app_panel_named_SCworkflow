@@ -176,7 +176,12 @@ config <- list(
   SCT.level = opt$sct_level,
   vars.to.regress = str_to_vector(opt$vars_to_regress),
   nfeatures = as.numeric(opt$nfeatures),
+  low.cut = 0.1,  # Fixed value from original
+  high.cut = 8,  # Fixed value from original
+  low.cut.disp = 1,  # Fixed value from original
+  high.cut.disp = 100000,  # Fixed value from original
   selection.method = opt$selection_method,
+  only.var.genes = FALSE,  # Fixed value from original - THIS WAS MISSING
   draw.umap = str_to_bool(opt$draw_umap),
   draw.tsne = str_to_bool(opt$draw_tsne),
   seed.for.pca = as.numeric(opt$seed_for_pca),
@@ -185,10 +190,13 @@ config <- list(
   clust.res.low = as.numeric(opt$clust_res_low),
   clust.res.high = as.numeric(opt$clust_res_high),
   clust.res.bin = as.numeric(opt$clust_res_bin),
+  methods.pca = NULL,  # Fixed value from original
   var.threshold = as.numeric(opt$var_threshold),
   jackstraw = str_to_bool(opt$jackstraw),
   jackstraw.dims = as.numeric(opt$jackstraw_dims),
-  project.name = opt$project_name
+  exclude.sample = NULL,  # Fixed value from original
+  project.name = opt$project_name,
+  cell.hashing.data = FALSE  # Fixed value from original
 )
 
 # Print configuration summary
