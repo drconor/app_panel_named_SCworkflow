@@ -1,0 +1,458 @@
+{
+	"version": 1,
+	"general": {
+		"title": "SCWorkflow - Single Cell RNA-seq Analysis",
+		"instructions": "Complete pipeline for scRNA-seq data: Process raw H5 files, filter low quality cells, combine/normalize samples, and perform clustering analysis."
+	},
+	"categories": [
+		{
+			"id": "process_raw",
+			"name": "1. Process Raw Data",
+			"help_text": "Import H5 files and create Seurat objects"
+		},
+		{
+			"id": "filter_qc",
+			"name": "2. Quality Control \u0026 Filtering",
+			"help_text": "Filter genes and low quality cells"
+		},
+		{
+			"id": "combine_norm",
+			"name": "3. Combine \u0026 Normalize",
+			"help_text": "Merge samples, normalize, and cluster"
+		}
+	],
+	"parameters": [
+		{
+			"id": "48V3pyOx2wDesUmL",
+			"category": "process_raw",
+			"name": "Organism",
+			"description": "Select species for analysis",
+			"type": "list",
+			"value_type": "string",
+			"default_value": "Mouse",
+			"required": true,
+			"extra_data": [
+				"Human",
+				"Mouse"
+			]
+		},
+		{
+			"id": "s0iQFg6qFDHsoglN",
+			"category": "process_raw",
+			"name": "Sample Metadata Table Path",
+			"description": "Path to sample metadata file",
+			"type": "text",
+			"value_type": "string",
+			"default_value": "../data/metadata/Sample_Metadata.txt"
+		},
+		{
+			"id": "VB38P0espL1hZSYR",
+			"category": "process_raw",
+			"name": "Sample Name Column",
+			"description": "Column name containing sample identifiers",
+			"type": "text",
+			"value_type": "string",
+			"default_value": "Sample_Name"
+		},
+		{
+			"id": "wNemPwp8CJydEA5s",
+			"category": "process_raw",
+			"name": "Rename Column",
+			"description": "Column name for new sample names",
+			"type": "text",
+			"value_type": "string",
+			"default_value": "Rename"
+		},
+		{
+			"id": "HqOHyj3416hfxxwS",
+			"category": "process_raw",
+			"name": "Keep Matching Samples",
+			"description": "Keep (True) or exclude (False) samples matching regex",
+			"type": "list",
+			"value_type": "boolean",
+			"default_value": "True",
+			"extra_data": [
+				"True",
+				"False"
+			]
+		},
+		{
+			"id": "d7OKEYTirQ8EgNIw",
+			"category": "process_raw",
+			"name": "File Filter Regex",
+			"description": "Regular expression pattern for sample filtering",
+			"type": "text",
+			"value_type": "string"
+		},
+		{
+			"id": "LGfFHLLlIAP8RLkp",
+			"category": "process_raw",
+			"name": "Split H5 Files",
+			"description": "Split H5 files containing multiple samples",
+			"type": "list",
+			"value_type": "boolean",
+			"default_value": "False",
+			"extra_data": [
+				"True",
+				"False"
+			]
+		},
+		{
+			"id": "AABJUEVb46Vz6TPM",
+			"category": "process_raw",
+			"name": "Cell Hashing",
+			"description": "Dataset contains cell hashtag oligonucleotides (HTOs)",
+			"type": "list",
+			"value_type": "boolean",
+			"default_value": "False",
+			"extra_data": [
+				"True",
+				"False"
+			]
+		},
+		{
+			"id": "IrUznG24Ttz2rH7Y",
+			"category": "process_raw",
+			"name": "Normalize Data",
+			"description": "Log2 normalize count data",
+			"type": "list",
+			"value_type": "boolean",
+			"default_value": "True",
+			"extra_data": [
+				"True",
+				"False"
+			]
+		},
+		{
+			"id": "BVseSDQNxtYV0nU1",
+			"category": "filter_qc",
+			"name": "Min Cells per Gene",
+			"description": "Minimum number of cells expressing a gene to keep it",
+			"type": "text",
+			"value_type": "number",
+			"default_value": "20"
+		},
+		{
+			"id": "mEYzBvo2xw7gN33T",
+			"category": "filter_qc",
+			"name": "Filter VDJ Genes",
+			"description": "Remove V(D)J recombination genes",
+			"type": "list",
+			"value_type": "boolean",
+			"default_value": "False",
+			"extra_data": [
+				"True",
+				"False"
+			]
+		},
+		{
+			"id": "4Kp4JGKYkhMBiHYK",
+			"category": "filter_qc",
+			"name": "nFeature Lower Limit",
+			"description": "Minimum number of genes per cell (leave empty for MAD-based)",
+			"type": "text",
+			"value_type": "number"
+		},
+		{
+			"id": "mYGChCuz3a1HkEfW",
+			"category": "filter_qc",
+			"name": "nFeature Upper Limit",
+			"description": "Maximum number of genes per cell (leave empty for MAD-based)",
+			"type": "text",
+			"value_type": "number"
+		},
+		{
+			"id": "SomnpxrulB3R3x9S",
+			"category": "filter_qc",
+			"name": "nFeature MAD Lower",
+			"description": "Lower MAD threshold for gene count",
+			"type": "text",
+			"value_type": "number",
+			"default_value": "5"
+		},
+		{
+			"id": "So1Yx5LiMaW8CsoY",
+			"category": "filter_qc",
+			"name": "nFeature MAD Upper",
+			"description": "Upper MAD threshold for gene count",
+			"type": "text",
+			"value_type": "number",
+			"default_value": "5"
+		},
+		{
+			"id": "QgSQ83UUhP2ot187",
+			"category": "filter_qc",
+			"name": "nCount Lower Limit",
+			"description": "Minimum UMI count per cell",
+			"type": "text",
+			"value_type": "number"
+		},
+		{
+			"id": "pgxMAKjiDO0M72zr",
+			"category": "filter_qc",
+			"name": "nCount Upper Limit",
+			"description": "Maximum UMI count per cell",
+			"type": "text",
+			"value_type": "number"
+		},
+		{
+			"id": "nbBEVLTJHGmok4mP",
+			"category": "filter_qc",
+			"name": "nCount MAD Lower",
+			"description": "Lower MAD threshold for UMI count",
+			"type": "text",
+			"value_type": "number",
+			"default_value": "5"
+		},
+		{
+			"id": "y0kEwrlULkDAqR63",
+			"category": "filter_qc",
+			"name": "nCount MAD Upper",
+			"description": "Upper MAD threshold for UMI count",
+			"type": "text",
+			"value_type": "number",
+			"default_value": "5"
+		},
+		{
+			"id": "LRmMtrAI6h6cS1zi",
+			"category": "filter_qc",
+			"name": "Mitochondrial % Upper Limit",
+			"description": "Maximum percent mitochondrial genes",
+			"type": "text",
+			"value_type": "number",
+			"default_value": "25"
+		},
+		{
+			"id": "0jdAdp9o76fzZVKL",
+			"category": "filter_qc",
+			"name": "Mitochondrial MAD Upper",
+			"description": "Upper MAD threshold for mitochondrial percent",
+			"type": "text",
+			"value_type": "number",
+			"default_value": "3"
+		},
+		{
+			"id": "hutKBMG956cTuVLf",
+			"category": "filter_qc",
+			"name": "Complexity MAD Lower",
+			"description": "Lower MAD threshold for gene complexity",
+			"type": "text",
+			"value_type": "number",
+			"default_value": "5"
+		},
+		{
+			"id": "5bmMUXiyOKJr4tEB",
+			"category": "filter_qc",
+			"name": "Top N Genes Count",
+			"description": "Number of top genes to calculate percent counts",
+			"type": "text",
+			"value_type": "number",
+			"default_value": "20"
+		},
+		{
+			"id": "aYqqEYawvDWY8aRD",
+			"category": "filter_qc",
+			"name": "Top N Genes MAD Lower",
+			"description": "Lower MAD threshold for top genes percent",
+			"type": "text",
+			"value_type": "number",
+			"default_value": "5"
+		},
+		{
+			"id": "RH2t4nYRxrABrURx",
+			"category": "filter_qc",
+			"name": "Top N Genes MAD Upper",
+			"description": "Upper MAD threshold for top genes percent",
+			"type": "text",
+			"value_type": "number",
+			"default_value": "5"
+		},
+		{
+			"id": "QqCQFmfxlPN9gfqw",
+			"category": "filter_qc",
+			"name": "Filter Doublets",
+			"description": "Remove predicted doublet cells using scDblFinder",
+			"type": "list",
+			"value_type": "boolean",
+			"default_value": "True",
+			"extra_data": [
+				"True",
+				"False"
+			]
+		},
+		{
+			"id": "MNW6AIe69WQOwSLP",
+			"category": "combine_norm",
+			"name": "Number of PCs",
+			"description": "Number of principal components to compute",
+			"type": "text",
+			"value_type": "number",
+			"default_value": "21"
+		},
+		{
+			"id": "cF0DQGHqACGMqSrk",
+			"category": "combine_norm",
+			"name": "SCT Normalization Level",
+			"description": "Apply SCTransform normalization at merged or individual level",
+			"type": "list",
+			"value_type": "string",
+			"default_value": "Merged",
+			"extra_data": [
+				"Merged",
+				"Individual"
+			]
+		},
+		{
+			"id": "oFBLblHVpBHgosdq",
+			"category": "combine_norm",
+			"name": "Variables to Regress",
+			"description": "Comma-separated metadata variables to regress out",
+			"type": "text",
+			"value_type": "string",
+			"default_value": "percent.mt"
+		},
+		{
+			"id": "meP1bRIdUNzAALrk",
+			"category": "combine_norm",
+			"name": "Number of Variable Features",
+			"description": "Number of highly variable features to identify",
+			"type": "text",
+			"value_type": "number",
+			"default_value": "2000"
+		},
+		{
+			"id": "5Rq444EKc1gnYXr0",
+			"category": "combine_norm",
+			"name": "Variable Features Method",
+			"description": "Method for selecting variable features",
+			"type": "list",
+			"value_type": "string",
+			"default_value": "vst",
+			"extra_data": [
+				"vst",
+				"mean.var.plot",
+				"dispersion"
+			]
+		},
+		{
+			"id": "qVCwDwcJ6Tv8alqJ",
+			"category": "combine_norm",
+			"name": "Draw UMAP",
+			"description": "Generate UMAP dimensionality reduction",
+			"type": "list",
+			"value_type": "boolean",
+			"default_value": "True",
+			"extra_data": [
+				"True",
+				"False"
+			]
+		},
+		{
+			"id": "SdJLm7p84lbxgbax",
+			"category": "combine_norm",
+			"name": "Draw tSNE",
+			"description": "Generate tSNE dimensionality reduction",
+			"type": "list",
+			"value_type": "boolean",
+			"default_value": "True",
+			"extra_data": [
+				"True",
+				"False"
+			]
+		},
+		{
+			"id": "ARdNWve75epwk9Fu",
+			"category": "combine_norm",
+			"name": "PCA Seed",
+			"description": "Random seed for PCA reproducibility",
+			"type": "text",
+			"value_type": "number",
+			"default_value": "42"
+		},
+		{
+			"id": "NvyKpelMb8MXHyrX",
+			"category": "combine_norm",
+			"name": "tSNE Seed",
+			"description": "Random seed for tSNE reproducibility",
+			"type": "text",
+			"value_type": "number",
+			"default_value": "1"
+		},
+		{
+			"id": "0Gm81rG2Y8YiGv9X",
+			"category": "combine_norm",
+			"name": "UMAP Seed",
+			"description": "Random seed for UMAP reproducibility",
+			"type": "text",
+			"value_type": "number",
+			"default_value": "42"
+		},
+		{
+			"id": "sFyvzUZoX616YbvM",
+			"category": "combine_norm",
+			"name": "Clustering Resolution Low",
+			"description": "Lowest resolution for clustering",
+			"type": "text",
+			"value_type": "number",
+			"default_value": "0.2"
+		},
+		{
+			"id": "jymOR1VRYbj3s0jK",
+			"category": "combine_norm",
+			"name": "Clustering Resolution High",
+			"description": "Highest resolution for clustering",
+			"type": "text",
+			"value_type": "number",
+			"default_value": "1.2"
+		},
+		{
+			"id": "Xt8cnfle3KPqE8GP",
+			"category": "combine_norm",
+			"name": "Clustering Resolution Step",
+			"description": "Resolution increment between low and high",
+			"type": "text",
+			"value_type": "number",
+			"default_value": "0.2"
+		},
+		{
+			"id": "KiDgePAYLJ2atUB9",
+			"category": "combine_norm",
+			"name": "Variance Threshold",
+			"description": "Variance threshold for PC selection",
+			"type": "text",
+			"value_type": "number",
+			"default_value": "0.1"
+		},
+		{
+			"id": "pKv0VLMhwWgKld2n",
+			"category": "combine_norm",
+			"name": "Run JackStraw",
+			"description": "Run JackStraw analysis for significant PCs",
+			"type": "list",
+			"value_type": "boolean",
+			"default_value": "False",
+			"extra_data": [
+				"True",
+				"False"
+			]
+		},
+		{
+			"id": "ufaSTMMsqOTgyMlN",
+			"category": "combine_norm",
+			"name": "JackStraw Dimensions",
+			"description": "Number of dimensions for JackStraw analysis",
+			"type": "text",
+			"value_type": "number",
+			"default_value": "5"
+		},
+		{
+			"id": "EsYaDCnJOQv0N6zu",
+			"category": "combine_norm",
+			"name": "Project Name",
+			"description": "Name for the analysis project",
+			"type": "text",
+			"value_type": "string",
+			"default_value": "scRNAProject"
+		}
+	]
+}

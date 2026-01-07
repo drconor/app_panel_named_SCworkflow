@@ -1,0 +1,13 @@
+{
+	"version": 1,
+	"attached_datasets": [
+		{
+			"id": "247e4fd3-36cd-4f58-8b8e-513f560f84af",
+			"mount": "h5"
+		},
+		{
+			"id": "a206e35e-8a4d-4186-93ec-0155987bb545",
+			"mount": "metadata"
+		}
+	]
+}
