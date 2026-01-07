@@ -21,6 +21,66 @@ library(SCWorkflow)
 library(data.table)
 library(dplyr)
 library(ggplot2)
+
+# Load configuration parameters from config file if it exists
+config_file <- "../scratch/config.rds"
+if (file.exists(config_file)) {
+  cat("Loading parameters from App Panel...\n")
+  config <- readRDS(config_file)
+} else {
+  cat("No config file found, using default parameters\n")
+  # Default configuration matching original RMD
+  config <- list(
+    organism = "Mouse",
+    sample.metadata.table = "../data/metadata/Sample_Metadata.txt",
+    sample.name.column = "Sample_Name",
+    rename.col = "Rename",
+    keep = TRUE,
+    file.filter.regex = c(),
+    split.h5 = FALSE,
+    cell.hash = FALSE,
+    do.normalize.data = TRUE,
+    min.cells = 20,
+    filter.vdj.genes = FALSE,
+    nfeature.limits = c(NA, NA),
+    mad.nfeature.limits = c(5, 5),
+    ncounts.limits = c(NA, NA),
+    mad.ncounts.limits = c(5, 5),
+    mitoch.limits = c(NA, 25),
+    mad.mitoch.limits = c(NA, 3),
+    complexity.limits = c(NA, NA),
+    mad.complexity.limits = c(5, NA),
+    topNgenes.limits = c(NA, NA),
+    mad.topNgenes.limits = c(5, 5),
+    n.topgnes = 20,
+    do.doublets.fitler = TRUE,
+    npcs = 21,
+    SCT.level = "Merged",
+    vars.to.regress = c("percent.mt"),
+    nfeatures = 2000,
+    low.cut = 0.1,
+    high.cut = 8,
+    low.cut.disp = 1,
+    high.cut.disp = 100000,
+    selection.method = "vst",
+    only.var.genes = FALSE,
+    draw.umap = TRUE,
+    draw.tsne = TRUE,
+    seed.for.pca = 42,
+    seed.for.tsne = 1,
+    seed.for.umap = 42,
+    clust.res.low = 0.2,
+    clust.res.high = 1.2,
+    clust.res.bin = 0.2,
+    methods.pca = NULL,
+    var.threshold = 0.1,
+    jackstraw = FALSE,
+    jackstraw.dims = 5,
+    exclude.sample = NULL,
+    project.name = "scRNAProject",
+    cell.hashing.data = FALSE
+  )
+}
 ```
 
 
@@ -43,19 +103,24 @@ The final Seurat Object will contain an assay slot with log2 normalized counts. 
 
 ```{r,eval=run_Chunks,echo=T,results='hide'}
 
-SampleMetadataTable <- read.table(file = "../data/metadata/Sample_Metadata.txt",  sep = '\t',header = T)
+SampleMetadataTable <- if(!is.null(config$sample.metadata.table)) {
+  read.table(file = config$sample.metadata.table, sep = '\t', header = T)
+} else {
+  NULL
+}
+
 files=list.files(path="../data/h5",full.names = T)
 
 SOlist=processRawData(input=files,
-               organism="Mouse",
+               organism=config$organism,
                sample.metadata.table=SampleMetadataTable,
-               sample.name.column='Sample_Name',
-               rename.col='Rename',
-               keep=T,
-               file.filter.regex=c(),
-               split.h5=F,
-               cell.hash=F,
-               do.normalize.data=T                
+               sample.name.column=config$sample.name.column,
+               rename.col=config$rename.col,
+               keep=config$keep,
+               file.filter.regex=config$file.filter.regex,
+               split.h5=config$split.h5,
+               cell.hash=config$cell.hash,
+               do.normalize.data=config$do.normalize.data
 )
 ```
 
@@ -91,22 +156,22 @@ The function will return a filtered Seurat Object and various figures showing me
 
 SO_filtered=filterQC(object=SOlist$object,
                      ## Filter Genes
-                     min.cells = 20,
-                     filter.vdj.genes=F,
+                     min.cells = config$min.cells,
+                     filter.vdj.genes=config$filter.vdj.genes,
                      
                      ## Filter Cells
-                     nfeature.limits=c(NA,NA),
-                     mad.nfeature.limits=c(5,5),
-                     ncounts.limits=c(NA,NA),
-                     mad.ncounts.limits=c(5,5),
-                     mitoch.limits = c(NA,25),
-                     mad.mitoch.limits = c(NA,3),
-                     complexity.limits = c(NA,NA),
-                     mad.complexity.limits = c(5,NA),
-                     topNgenes.limits = c(NA,NA),
-                     mad.topNgenes.limits = c(5,5),
-                     n.topgnes=20,
-                     do.doublets.fitler=T
+                     nfeature.limits=config$nfeature.limits,
+                     mad.nfeature.limits=config$mad.nfeature.limits,
+                     ncounts.limits=config$ncounts.limits,
+                     mad.ncounts.limits=config$mad.ncounts.limits,
+                     mitoch.limits = config$mitoch.limits,
+                     mad.mitoch.limits = config$mad.mitoch.limits,
+                     complexity.limits = config$complexity.limits,
+                     mad.complexity.limits = config$mad.complexity.limits,
+                     topNgenes.limits = config$topNgenes.limits,
+                     mad.topNgenes.limits = config$mad.topNgenes.limits,
+                     n.topgnes=config$n.topgnes,
+                     do.doublets.fitler=config$do.doublets.fitler
                                  
             )
 
@@ -135,39 +200,39 @@ This functions combines multiple sample level Seurat Objects into a single Seura
 Comb_SO=combineNormalize(
                          object=SO_filtered$object,
                      # Nomralization variables
-                         npcs = 21,
-                         SCT.level="Merged",
-                         vars.to.regress = c("percent.mt"),
+                         npcs = config$npcs,
+                         SCT.level=config$SCT.level,
+                         vars.to.regress = config$vars.to.regress,
                      # FindVariableFeatures
-                         nfeatures = 2000,
-                         low.cut = 0.1,
-                         high.cut = 8,
-                         low.cut.disp = 1,
-                         high.cut.disp = 100000,
-                         selection.method = 'vst',
+                         nfeatures = config$nfeatures,
+                         low.cut = config$low.cut,
+                         high.cut = config$high.cut,
+                         low.cut.disp = config$low.cut.disp,
+                         high.cut.disp = config$high.cut.disp,
+                         selection.method = config$selection.method,
                      # Dim Reduction
-                         only.var.genes = FALSE,
-                         draw.umap = TRUE,
-                         draw.tsne = TRUE,
-                         seed.for.pca = 42,
-                         seed.for.tsne = 1,
-                         seed.for.umap = 42,
+                         only.var.genes = config$only.var.genes,
+                         draw.umap = config$draw.umap,
+                         draw.tsne = config$draw.tsne,
+                         seed.for.pca = config$seed.for.pca,
+                         seed.for.tsne = config$seed.for.tsne,
+                         seed.for.umap = config$seed.for.umap,
                     # Clustering Varables
-                         clust.res.low = 0.2,
-                         clust.res.high = 1.2,
-                         clust.res.bin = 0.2,
+                         clust.res.low = config$clust.res.low,
+                         clust.res.high = config$clust.res.high,
+                         clust.res.bin = config$clust.res.bin,
                     # Select PCs
-                         methods.pca = NULL,
-                         var.threshold = 0.1,
+                         methods.pca = config$methods.pca,
+                         var.threshold = config$var.threshold,
                          #pca.reg.plot = FALSE,
-                         jackstraw = FALSE,
-                         jackstraw.dims=5,
+                         jackstraw = config$jackstraw,
+                         jackstraw.dims=config$jackstraw.dims,
                     # Other                         
-                         exclude.sample = NULL,
+                         exclude.sample = config$exclude.sample,
                          #cell.count.limit= 35000,
                          #reduce.so = FALSE,
-                         project.name = 'scRNAProject',
-                         cell.hashing.data = FALSE
+                         project.name = config$project.name,
+                         cell.hashing.data = config$cell.hashing.data
 )
 
 
