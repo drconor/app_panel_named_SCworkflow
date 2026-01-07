@@ -168,8 +168,8 @@ config <- list(
   topNgenes.limits = c(NA, NA),
   mad.topNgenes.limits = c(str_to_num_or_na(opt$mad_topNgenes_limits_lower),
                            str_to_num_or_na(opt$mad_topNgenes_limits_upper)),
-  n.topgnes = as.numeric(opt$n_topgenes),  # Note: typo in original parameter name
-  do.doublets.fitler = str_to_bool(opt$do_doublets_filter),  # Note: typo in original
+  n.topgnes = as.numeric(opt$n_topgenes),  
+  do.doublets.fitler = str_to_bool(opt$do_doublets_filter),  
   
   # Combine & Normalize
   npcs = as.numeric(opt$npcs),
@@ -181,7 +181,7 @@ config <- list(
   low.cut.disp = 1,  # Fixed value from original
   high.cut.disp = 100000,  # Fixed value from original
   selection.method = opt$selection_method,
-  only.var.genes = FALSE,  # Fixed value from original - THIS WAS MISSING
+  only.var.genes = FALSE,  # Fixed value from original 
   draw.umap = str_to_bool(opt$draw_umap),
   draw.tsne = str_to_bool(opt$draw_tsne),
   seed.for.pca = as.numeric(opt$seed_for_pca),
