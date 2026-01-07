@@ -4,6 +4,18 @@
 		"title": "SCWorkflow - Single Cell RNA-seq Analysis",
 		"instructions": "Complete pipeline for scRNA-seq data: Process raw H5 files, filter low quality cells, combine/normalize samples, and perform clustering analysis."
 	},
+	"datasets": [
+		{
+			"id": "a206e35e-8a4d-4186-93ec-0155987bb545",
+			"name": "Metadata",
+			"description": "Bring your metadata table"
+		},
+		{
+			"id": "247e4fd3-36cd-4f58-8b8e-513f560f84af",
+			"name": "Input H5 Files",
+			"description": "Your input H5 files (output from Cell Ranger)"
+		}
+	],
 	"categories": [
 		{
 			"id": "process_raw",
@@ -71,10 +83,7 @@
 			"type": "list",
 			"value_type": "boolean",
 			"default_value": "True",
-			"extra_data": [
-				"True",
-				"False"
-			]
+			"extra_data": []
 		},
 		{
 			"id": "d7OKEYTirQ8EgNIw",
@@ -92,10 +101,7 @@
 			"type": "list",
 			"value_type": "boolean",
 			"default_value": "False",
-			"extra_data": [
-				"True",
-				"False"
-			]
+			"extra_data": []
 		},
 		{
 			"id": "AABJUEVb46Vz6TPM",
@@ -105,10 +111,7 @@
 			"type": "list",
 			"value_type": "boolean",
 			"default_value": "False",
-			"extra_data": [
-				"True",
-				"False"
-			]
+			"extra_data": []
 		},
 		{
 			"id": "IrUznG24Ttz2rH7Y",
@@ -118,10 +121,7 @@
 			"type": "list",
 			"value_type": "boolean",
 			"default_value": "True",
-			"extra_data": [
-				"True",
-				"False"
-			]
+			"extra_data": []
 		},
 		{
 			"id": "BVseSDQNxtYV0nU1",
@@ -140,10 +140,7 @@
 			"type": "list",
 			"value_type": "boolean",
 			"default_value": "False",
-			"extra_data": [
-				"True",
-				"False"
-			]
+			"extra_data": []
 		},
 		{
 			"id": "4Kp4JGKYkhMBiHYK",
@@ -275,10 +272,7 @@
 			"type": "list",
 			"value_type": "boolean",
 			"default_value": "True",
-			"extra_data": [
-				"True",
-				"False"
-			]
+			"extra_data": []
 		},
 		{
 			"id": "MNW6AIe69WQOwSLP",
@@ -342,10 +336,7 @@
 			"type": "list",
 			"value_type": "boolean",
 			"default_value": "True",
-			"extra_data": [
-				"True",
-				"False"
-			]
+			"extra_data": []
 		},
 		{
 			"id": "SdJLm7p84lbxgbax",
@@ -355,10 +346,7 @@
 			"type": "list",
 			"value_type": "boolean",
 			"default_value": "True",
-			"extra_data": [
-				"True",
-				"False"
-			]
+			"extra_data": []
 		},
 		{
 			"id": "ARdNWve75epwk9Fu",
@@ -431,10 +419,7 @@
 			"type": "list",
 			"value_type": "boolean",
 			"default_value": "False",
-			"extra_data": [
-				"True",
-				"False"
-			]
+			"extra_data": []
 		},
 		{
 			"id": "ufaSTMMsqOTgyMlN",
