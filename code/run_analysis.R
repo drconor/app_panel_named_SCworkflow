@@ -14,8 +14,8 @@ option_list <- list(
   make_option("--organism", type="character", default="Mouse",
               help="Organism: Human or Mouse [default: %default]"),
   make_option("--sample_metadata_table", type="character", 
-              default="../data/metadata/Sample_Metadata.txt",
-              help="Path to sample metadata file [default: %default]"),
+              default="",
+              help="Path to sample metadata file (auto-discover if empty) [default: auto-discover]"),
   make_option("--sample_name_column", type="character", default="Sample_Name",
               help="Column name for sample identifiers [default: %default]"),
   make_option("--rename_col", type="character", default="Rename",
@@ -133,6 +133,42 @@ str_to_vector <- function(x) {
     # Split by comma and trim whitespace
     return(trimws(unlist(strsplit(x, ","))))
   }
+}
+
+## Auto-discover metadata file from /data
+auto_discover_metadata <- function() {
+  cat("Auto-discovering metadata file from /data...\n")
+  
+  # Search for .txt or .csv files recursively in ../data
+  metadata_files <- list.files(
+    path = "../data", 
+    pattern = "\\.(txt|csv)$", 
+    full.names = TRUE, 
+    recursive = TRUE,
+    ignore.case = TRUE
+  )
+  
+  if (length(metadata_files) == 0) {
+    cat("  No metadata files found (.txt or .csv)\n")
+    return(NULL)
+  }
+  
+  # Prefer files with "metadata" or "sample" in the name
+  priority_files <- metadata_files[grepl("metadata|sample", metadata_files, ignore.case = TRUE)]
+  
+  if (length(priority_files) > 0) {
+    selected_file <- priority_files[1]
+  } else {
+    selected_file <- metadata_files[1]
+  }
+  
+  cat("  Found metadata file:", selected_file, "\n")
+  return(selected_file)
+}
+
+# Auto-discover metadata if not provided or empty
+if (is.null(opt$sample_metadata_table) || opt$sample_metadata_table == "") {
+  opt$sample_metadata_table <- auto_discover_metadata()
 }
 
 cat("=== SCWorkflow Analysis - Parameter Configuration ===\n\n")
