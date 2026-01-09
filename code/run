@@ -1,10 +1,39 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Master script for reproducible capsule execution
+# This is the master script for the capsule. When you click "Reproducible Run", the code in this file will execute.
 cd "$(dirname "$0")"
 
-# Simply pass all arguments to the R wrapper script
-# The R script handles empty strings and parameter defaults
-Rscript run_analysis.R "$@"
+# Filter out empty arguments from App Panel before passing to Rscript
+filtered_args=()
+
+i=1
+while [ $i -le $# ]; do
+  arg="${!i}"
+  i=$((i + 1))
+  
+  # If this is a flag (starts with --)
+  if [[ "$arg" == --* ]]; then
+    # Check if there's a next argument and if it's non-empty
+    if [ $i -le $# ]; then
+      next_arg="${!i}"
+      if [[ -n "$next_arg" && "$next_arg" != --* ]]; then
+        # Flag with non-empty value
+        filtered_args+=("$arg" "$next_arg")
+        i=$((i + 1))
+      elif [[ -z "$next_arg" ]]; then
+        # Empty value, skip both flag and value
+        i=$((i + 1))
+      fi
+      # If next_arg starts with --, don't increment (it's the next flag)
+    fi
+  fi
+done
+
+# Run the wrapper script with filtered arguments
+if [ ${#filtered_args[@]} -gt 0 ]; then
+  Rscript run_analysis.R "${filtered_args[@]}"
+else
+  Rscript run_analysis.R
+fi
 
